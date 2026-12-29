@@ -94,3 +94,5 @@ body.cop .att{bottom:calc(84px - var(--l)*.05)!important}@media(min-aspect-ratio
 @media(max-aspect-ratio:1/1){.tel{--w:min(40vw,19.5dvh);top:9dvh}.lib{top:12dvh;--w:min(33vw,18dvh)}}
 html,body,.st{overflow:clip}
 @media(max-width:380px){#sce .pul{font-size:17px}}@media(max-height:720px) and (max-aspect-ratio:1/1){#lav{top:14dvh}#attori{--l:min(70vw,43dvh)}}
+#pan{bottom:var(--tast,0px)}body{touch-action:manipulation}
+#gira{display:none;z-index:60;background:#0b0718;place-content:center;text-align:center;font:800 24px Archivo;padding:30px}@media(orientation:landscape) and (max-height:520px) and (hover:none){#gira{display:grid}}
