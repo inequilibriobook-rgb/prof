@@ -138,7 +138,7 @@ body.sca #fondo,body.sca #attori,body.sca #davanti,body.sca #pan,body.sca #rag{d
 
 /* il castello sulla rupe: primo quadro del film, con nuvole e dirigibile che passano */
 #cast{overflow:hidden;background:#0b0718;transition:opacity 1.3s;opacity:0;pointer-events:none}#cast.si{opacity:1}
-#cast .c{position:absolute;inset:-3%;background:url(img/f_castello.webp) 50% 42%/cover;transform-origin:56% 52%;animation:cz 9.5s cubic-bezier(.5,0,.9,.6) forwards}@keyframes cz{from{transform:scale(1)}to{transform:scale(1.7)}}
+#cast .c{position:absolute;inset:-3%;background:url(img/f_castello.webp) 50% 42%/cover;transform-origin:54% 52%;animation:cz 9.5s cubic-bezier(.5,0,.9,.6) forwards}@keyframes cz{from{transform:scale(1)}to{transform:scale(1.7)}}
 #cast .n{position:absolute;left:0;top:7%;width:max(120vw,520px);aspect-ratio:3.4;background:url(img/p_nuvole.webp) center/contain no-repeat;opacity:.85;animation:cn 30s linear infinite;animation-delay:-9s}#cast .n.b{top:24%;width:max(86vw,380px);opacity:.55;animation-duration:44s;animation-delay:-30s}
 @keyframes cn{from{translate:-125vw 0}to{translate:110vw 0}}
 #cast .d{position:absolute;left:-34%;top:13%;width:min(30vw,190px);aspect-ratio:1.75;background:url(img/p_dirigibile.webp) center/contain no-repeat;animation:cd 12s linear forwards,cb 2.6s ease-in-out infinite alternate}@keyframes cd{to{left:112%}}@keyframes cb{to{translate:0 -9px}}
