@@ -10,7 +10,7 @@ vec3 luce(vec3 col){vec3 a=vec3(0.);for(int i=0;i<${NL};i++){if(L[i].w<=0.)conti
 void main(){vec2 q=u;
 if(tipo>4.5){vec2 d=u*2.-1.;float r=length(d);float v=pow(max(0.,1.-r),2.2)*K.x;gl_FragColor=vec4(M*v,0.);return;}                              /* alone */
 if(tipo>3.5){vec2 d=u*2.-1.;float r=length(d),s=max(0.,1.-r),x=max(0.,1.-abs(d.x*d.y)*60.)*s*s;gl_FragColor=vec4(M*(x+pow(s,6.)*1.4)*K.x,0.);return;}     /* scintilla */
-if(tipo>2.5){vec2 p=w/K.w;float y=u.y;vec3 cie=mix(vec3(.12,.06,.36),vec3(.42,.25,.86),y);cie+=vec3(.8,.75,1.)*step(.9965,h(floor(w*.55)))*(.4+.6*sin(t*2.+h(floor(w*.55))*40.))*(1.-y);
+if(tipo>2.5){vec2 p=w/K.w;float y=u.y;vec3 cie=mix(vec3(.12,.06,.36),vec3(.42,.25,.86),y);cie+=vec3(.8,.75,1.)*step(.9965,h(floor(w*.55)))*max(0.,.5+.5*sin(t*2.+h(floor(w*.55))*40.))*(1.-y);
  vec2 dm=(w-K.xy)/K.z;float rm=length(dm);vec3 lu=vec3(.93,.90,1.)*(.80+.28*fb(dm*2.3+3.));float bor=smoothstep(1.,.93,rm);cie=mix(cie+vec3(.55,.45,.95)*.55/(1.+rm*rm*.9),lu,bor);
  float nu=fb(vec2(p.x*2.2-t*.05,p.y*4.6)+.5*fb(p*3.+t*.02)),n2=fb(vec2(p.x*4.4-t*.10+7.,p.y*8.));float co=smoothstep(.44,.66,nu*.74+n2*.34+(y-.5)*.16);vec3 nc=mix(vec3(.10,.05,.27),vec3(.86,.76,1.),smoothstep(.42,.80,n2)*.38+.62/(1.+rm*rm*.22));cie=mix(cie,nc,co*.9);gl_FragColor=vec4(cie*(1.+K.w*0.),1.);return;}   /* cielo */
 if(tipo>1.5){float y=u.y*R.w,lib=M.x>0.?u.x:1.-u.x;float pes=smoothstep(0.,1.,u.y)*lib;                                                                 /* tenda: onde che scendono, più ampie dove è libera */
@@ -31,7 +31,7 @@ const mis=()=>{const b=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||
 const cam={k:1,x:S.w/2,y:S.h/2,acceso:1,alza:0};
 const disegna=t=>{const m=S.margine||26,k=Math.max(W/(S.w-2*m),H/(S.h-2*m*.6)),vw=W/k,vh=H/k,ox=(S.w-vw)/2,oy=S.alto?m*.4:(S.h-vh)/2;mx+=(tx-mx)*.05;my+=(ty-my)*.05;const px=mx+Math.sin(t*.11)*.45,py=my*.6+Math.sin(t*.083+1)*.3,v=vento(t);
 g.uniform1f(u.t,t);g.uniform1f(u.vento,v);
-const zoom=z=>{const e=Math.pow(cam.k,1+z*.22),q=Math.min(1,Math.max(0,(cam.k-1)/1.2)),c=q*q*(3-2*q),X=(cam.x-ox)*(1-c)+vw/2*c,Y=(cam.y-oy)*(1-c)+vh/2*c;g.uniform2f(u.V,e/vw,e/vh);let ax=cam.x-X/e,ay=cam.y-Y/e;if(cam.k>1.02&&z<1){ax=Math.max(8,Math.min(S.w-8-vw/e,ax));ay=Math.max(4,Math.min(S.h-4-vh/e,ay))}g.uniform2f(u.O,ax,ay)},giu=s=>s.ancora?oy+vh-S.h-cam.alza/k:0;
+const zoom=z=>{const e=Math.pow(cam.k,1+z*.22),q=Math.min(1,Math.max(0,(cam.k-1)/1.2)),c=q*q*(3-2*q),X=(cam.x-ox)*(1-c)+vw/2*c,Y=(cam.y-oy)*(1-c)+vh/2*c;g.uniform2f(u.V,e/vw,e/vh);let ax=cam.x-X/e,ay=cam.y-Y/e;if(cam.fisso){g.uniform2f(u.O,cam.x-cam.fisso[0]*vw/e,cam.y-cam.fisso[1]*vh/e);return}if(cam.k>1.02&&z<1){ax=Math.max(8,Math.min(S.w-8-vw/e,ax));ay=Math.max(4,Math.min(S.h-4-vh/e,ay))}g.uniform2f(u.O,ax,ay)},giu=s=>s.ancora?oy+vh-S.h-cam.alza/k:0;
 const LU=[],LA=new Float32Array(NL*4);let q=0;S.strati.forEach((s,si)=>{const dy=giu(s);if(s.candele){const a=pend(s,t,v),k_=Math.cos(a),j=Math.sin(a);s.candele.forEach((f,i)=>{const dx=f[0]-s.perno[0],dy_=f[1]-f[2]*.55-s.perno[1],X=s.perno[0]+dx*k_-dy_*j,Y=s.perno[1]+dx*j+dy_*k_,I=fiamma(t,q+i*1.7)*cam.acceso;LU.push([X,Y,I,f[2],si,1]);if(q<NL)LA.set([X,Y+dy,1+(I-1),f[3]||150],q++*4)})}
 if(s.lume)s.lume.forEach((f,i)=>{const I=(1+(n1(t*2.3+i*9)-.5)*.10+(n1(t*9+i)-.5)*.05)*cam.acceso;LU.push([f[0],f[1],I,f[2],si,f[4]||1]);if(q<NL)LA.set([f[0],f[1]+dy,1+I*(f[5]||1.2),f[3]],q++*4)})});
 const luci=dy=>{const a=new Float32Array(LA);for(let i=0;i<NL;i++)a[i*4+1]-=dy;g.uniform4fv(u.L,a)};
@@ -47,4 +47,4 @@ DY=0;zoom(1);g.blendFunc(g.ONE,g.ONE);for(const p of pol){const X=((p.x+t*.006*p
 pend=(s,t,v)=>(Math.sin(t*(s.passo||.9)+(s.fase||0))*.011+Math.sin(t*(s.passo||.9)*.53+2)*.006)*(1+v*2.6)*(s.ampio||1);
 const mv=e=>{tx=(e.clientX/innerWidth*2-1)*-.8;ty=(e.clientY/innerHeight*2-1)*-.8},ro=new ResizeObserver(()=>mis());
 const via=()=>{ro.disconnect();removeEventListener('pointermove',mv);g.getExtension('WEBGL_lose_context')?.loseContext();c.remove()};
-return carica().then(()=>{mis();ro.observe(box);addEventListener('pointermove',mv,{passive:true});return{cam,via,disegna}})};
+return carica().then(()=>{mis();ro.observe(box);addEventListener('pointermove',mv,{passive:true});return{cam,via,disegna,dove:(x,y,z)=>{const m=S.margine||26,k=Math.max(W/(S.w-2*m),H/(S.h-2*m*.6)),vw=W/k,vh=H/k,e=Math.pow(cam.k,1+z*.22),ox=(S.w-vw)/2,oy=S.alto?m*.4:(S.h-vh)/2,q=Math.min(1,Math.max(0,(cam.k-1)/1.2)),c=q*q*(3-2*q),X=(cam.x-ox)*(1-c)+vw/2*c,Y=(cam.y-oy)*(1-c)+vh/2*c;let ax=cam.x-X/e,ay=cam.y-Y/e;if(cam.k>1.02){ax=Math.max(8,Math.min(S.w-8-vw/e,ax));ay=Math.max(4,Math.min(S.h-4-vh/e,ay))}return[(x-ax)*e/vw,(y-ay)*e/vh,e]}}})};
