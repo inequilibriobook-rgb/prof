@@ -225,6 +225,6 @@ setInterval(()=>{if(document.hidden||!(!matchMedia('(prefers-reduced-motion:redu
 
 /* il marchio vivo: la ruota gira lentissima */
 document.querySelectorAll('img[data-marchio]').forEach(i=>{const s=document.createElement('template');s.innerHTML=MARCHIO('img/logo_senza.avif','img/logo_lente.avif',i.className,i.getAttribute('style')||'');i.replaceWith(s.content)});
-const LAMPA=(()=>{const p=$('#porta'),c=$('#lampa'),A=LUCE($('#archi'),im('f_cancello'),{buio:.46,forza:.86,fuga:[.5,.62],taglio:[.5,0]});if(!A)p.classList.add('ferma');
+const LAMPA=(()=>{const p=$('#porta'),c=$('#lampa'),A=LUCE($('#archi'),im('f_cancello'),{buio:.46,forza:.86,fuga:[.5,.62],taglio:[.5,0],rilievo:im('f_cancello_n')});if(!A)p.classList.add('ferma');
  /* la luce segue il lampadario: dove va lui, lì gli archi si accendono. Lo spostamento è esagerato apposta, come a teatro */
  const V=VIVO(c,SCENE.lampadario,{dir:'img/',luce:(v,s,d,an,FP)=>{p.style.setProperty('--lu',(v*1.1).toFixed(3));if(!A)return;const x0=c.offsetLeft-c.offsetWidth/2,y0=c.offsetTop,w=c.offsetWidth;A.punta(FP.map(([x,y,l])=>{const k=(x/w-.5)*2,e=-an*26;return[x0+x+e*w*.34,y0+y,l*Math.max(.12,1+k*e*.95)]}))}});return{ferma(){V.ferma();A&&A.ferma()}}})();
