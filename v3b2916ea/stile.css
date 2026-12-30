@@ -218,3 +218,6 @@ body:not(.gio):not(.cop) .att{bottom:calc(var(--base) - var(--l)*.06)}
 /* 30/12, 12.47 (Igor): nei giochi il tavolo non si muove mai, nemmeno di un punto. Lo spazio del fumetto e dei tasti è riservato dall'inizio: quando arrivano le risposte il gioco resta dov'è */
 body.gio{--pan:264px!important}@media(max-height:700px){body.gio{--pan:238px!important}}
 body.gio #pan{min-height:var(--pan);box-sizing:border-box}
+/* 30/12: la formula si accende sul posto, non rimbalza; la risposta già provata resta dov'è, spenta */@keyframes sal{0%{opacity:0}}.pul.fuo_{visibility:hidden}
+/* fumetto e tasti hanno ciascuno il suo posto fisso, anche se la frase è corta o le risposte non ci sono ancora */body.gio #pan{display:flex;flex-direction:column}body.gio #nuv{min-height:calc(var(--pan) - 112px)!important;width:100%;box-sizing:border-box;flex:none}body.gio #sce{width:100%;box-sizing:border-box;margin-top:auto}
+/* i giochi finiscono sopra le teste: nulla copre un personaggio */@media(max-aspect-ratio:1/1){body.gio .lap{height:clamp(44px,calc((100dvh - var(--pan) - 178px)/4 - 8px),110px);min-height:0}body.gio .tavo{gap:8px}body.gio #gioco:has(.tavo),body.gio #gioco:has(.gemme){justify-content:flex-start}body.gio #gioco:has(.gemme){padding-top:3dvh}body.gio .gemme{--q:min(calc((100vw - 60px)/var(--cc)),calc((100dvh - var(--pan) - 238px)/var(--rr)),56px)}}
