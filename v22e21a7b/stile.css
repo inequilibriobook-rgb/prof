@@ -196,3 +196,25 @@ body.cop #cast,body.gio #cast,body.sca #cast{display:none}
 .seg_{position:absolute;translate:-50% -50%;animation:gem .5s .9s cubic-bezier(.2,1.5,.3,1) backwards}
 .tg_{position:absolute;left:50%;bottom:34px;translate:-50% 0;z-index:2;padding:9px 20px;border-radius:14px;background:linear-gradient(180deg,#3A1C86,#1f0d4c);box-shadow:0 0 0 1.5px #33200A,0 0 0 4px #D9A441,0 0 0 5px #F6D58A,0 0 0 6.5px #33200A,0 9px 16px #000a;white-space:nowrap;transition:background .25s}.tg_.vuota_{display:none}.tg_.ok_{background:linear-gradient(180deg,#0f7a4b,#06402a)}.tg_.no_{background:linear-gradient(180deg,#8a1530,#450a18);animation:no_ .4s}@keyframes no_{25%{translate:-53% 0}75%{translate:-47% 0}}
 .len_{position:absolute;inset:auto 0 0;z-index:5;margin:auto;padding:14px 10px 10px;border-radius:16px;background:#120E2AF2;box-shadow:0 0 0 2px #C9973F,0 12px 30px #000c;text-align:center;animation:gem .4s cubic-bezier(.2,1.4,.3,1);transition:opacity .3s}.len_.via_{opacity:0}.len_ p{margin:8px 0 0;font:700 19px Atk;color:#FFE3A0}.len_ .gemme{--q:min(calc((100vw - 90px)/var(--cc)),calc((100dvh - var(--pan) - 320px)/var(--rr)),30px)}
+
+/* ===== 30/12, 12.29-12.36 (Igor): niente si sposta. I personaggi stanno a un'altezza fissa, qualunque cosa ci sia nel fumetto; non si ingrandiscono quando parlano; i tasti non hanno rotelle e il testo ha tutto lo spazio; il tasto spento resta d'oro ===== */
+body{--base:236px}@media(max-height:700px){body{--base:196px}}
+body:not(.gio):not(.cop) .att{bottom:calc(var(--base) - var(--l)*.06)}
+@media(min-aspect-ratio:1/1){body:not(.gio):not(.cop) .att{bottom:calc(var(--base) - var(--l)*.16)}}
+.att.parla{transform:none}.att{transition:left .8s cubic-bezier(.2,.9,.25,1.1),right .8s cubic-bezier(.2,.9,.25,1.1),opacity .5s,bottom .6s}body.gio .att{transition:opacity .4s,transform .5s}
+#pan:has(#sce:not(:empty)) #nuv{min-height:0}
+.pul::before,.pul::after{display:none!important}.pul:disabled{filter:drop-shadow(0 5px 8px rgba(5,3,20,.6))}
+.pul.vi{font-size:17px;font-stretch:96%;line-height:1.12;padding:4px 0;white-space:normal}#sce{gap:10px 8px}
+.camp.su_{position:absolute;z-index:7;left:12px;right:12px;top:calc(58px + env(safe-area-inset-top));width:auto;max-width:520px;margin:0 auto;box-sizing:border-box;flex-wrap:wrap;gap:8px 10px;padding:10px 12px 14px;border-radius:16px;background:rgba(14,7,34,.9);box-shadow:0 0 0 1.5px #c9973f,0 12px 30px rgba(0,0,0,.5)}
+.camp.su_ label{flex:0 0 100%;font:700 18px/1.2 Atk,sans-serif;color:#fff;text-align:center}
+@media(max-aspect-ratio:1/1){.lib{left:6vw;top:calc(60px + env(safe-area-inset-top));--w:min(29vw,14.5dvh)}.tel{left:5vw;top:calc(60px + 23dvh);--w:min(37vw,17.5dvh)}}
+/* tasti disegnati, non a pezzi: se un'immagine tarda il tasto resta d'oro, e la scritta ha tutto lo spazio (30/12, 12.29 e 12.36) */
+.pul,.pul:active{border:0;border-image:none;border-radius:14px;min-height:56px;padding:6px 14px;filter:none;color:#1B1033;font:800 19px/1.14 Archivo,sans-serif;font-stretch:100%;white-space:normal;background:linear-gradient(180deg,#FFF2C8,#F3C95F 40%,#DDA63B 74%,#C08526);box-shadow:inset 0 0 0 2px #6E4610,inset 0 0 0 3.5px #FFEBAE,inset 0 -5px 0 2px #A56E1C,0 5px 0 #3E2708,0 10px 18px rgba(5,3,20,.55);text-shadow:0 1px 0 #FFEFC0}
+.pul.vi,.pul.vi:active{color:#fff;font-size:17.5px;text-shadow:0 1px 0 #1a0d3d;background:linear-gradient(180deg,#7A55DC,#5330B4 48%,#3A1C86);box-shadow:inset 0 0 0 2px #1D0F45,inset 0 0 0 3.5px #B79BFF,inset 0 -5px 0 2px #2A1468,0 0 0 1.5px #C9973F,0 5px 0 #150a30,0 10px 18px rgba(5,3,20,.55)}
+.pul:active{transform:translateY(4px)}.pul:disabled{filter:none;opacity:.96}
+#porta .pul{min-height:66px}#cop .az .pul{min-height:64px}
+#sce.qua .pul,#sce.tre .pul{text-shadow:none}
+#sce.qua .pul,#sce.tre .pul,#sce.qua .pul:active,#sce.tre .pul:active{border:0;border-radius:14px;min-height:78px;padding:4px 2px;margin:4px;filter:none;background:radial-gradient(circle at 9px 9px,#FFF1C4 0 1.6px,#C9973F 1.7px 3px,#33200A 3.1px 4px,transparent 4.2px),radial-gradient(circle at calc(100% - 9px) 9px,#FFF1C4 0 1.6px,#C9973F 1.7px 3px,#33200A 3.1px 4px,transparent 4.2px),radial-gradient(circle at 9px calc(100% - 9px),#FFF1C4 0 1.6px,#C9973F 1.7px 3px,#33200A 3.1px 4px,transparent 4.2px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#FFF1C4 0 1.6px,#C9973F 1.7px 3px,#33200A 3.1px 4px,transparent 4.2px),linear-gradient(180deg,#5A33B4,#3A1C86 52%,#27115E);box-shadow:inset 0 0 0 1px #120a28,0 0 0 1.5px #33200A,0 0 0 4px #D9A441,0 0 0 5px #F6D58A,0 0 0 6.5px #33200A,0 9px 14px rgba(5,2,20,.7);transition:transform .12s}#sce.qua .pul:active,#sce.tre .pul:active{transform:translateY(3px) scale(.97)}#sce.qua .pul:disabled,#sce.tre .pul:disabled{opacity:.42}
+/* 30/12, 12.47 (Igor): nei giochi il tavolo non si muove mai, nemmeno di un punto. Lo spazio del fumetto e dei tasti è riservato dall'inizio: quando arrivano le risposte il gioco resta dov'è */
+body.gio{--pan:264px!important}@media(max-height:700px){body.gio{--pan:238px!important}}
+body.gio #pan{min-height:var(--pan);box-sizing:border-box}
