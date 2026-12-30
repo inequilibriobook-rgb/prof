@@ -10,7 +10,7 @@ vec3 luce(vec3 col){vec3 a=vec3(0.);for(int i=0;i<${NL};i++){if(L[i].w<=0.)conti
 void main(){vec2 q=u;
 if(tipo>4.5){vec2 d=u*2.-1.;float r=length(d);float v=pow(max(0.,1.-r),2.2)*K.x;gl_FragColor=vec4(M*v,0.);return;}                              /* alone */
 if(tipo>3.5){vec2 d=u*2.-1.;float r=length(d),s=max(0.,1.-r),x=max(0.,1.-abs(d.x*d.y)*60.)*s*s;gl_FragColor=vec4(M*(x+pow(s,6.)*1.4)*K.x,0.);return;}     /* scintilla */
-if(tipo>2.5){vec2 p=w/K.w;float y=u.y;vec3 cie=mix(vec3(.12,.06,.36),vec3(.42,.25,.86),y);cie+=vec3(.8,.75,1.)*step(.9965,h(floor(w*.55)))*max(0.,.5+.5*sin(t*2.+h(floor(w*.55))*40.))*(1.-y);
+if(tipo>2.5){vec2 p=w/K.w;float y=u.y;vec3 cie=mix(vec3(.12,.06,.36),vec3(.42,.25,.86),y);cie+=vec3(.8,.75,1.)*step(.9965,h(floor(w*.55)))*smoothstep(.42,.08,length(fract(w*.55)-.5))*max(0.,.5+.5*sin(t*2.+h(floor(w*.55))*40.))*(1.-y);
  vec2 dm=(w-K.xy)/K.z;float rm=length(dm);vec3 lu=vec3(.93,.90,1.)*(.80+.28*fb(dm*2.3+3.));float bor=smoothstep(1.,.93,rm);cie=mix(cie+vec3(.55,.45,.95)*.55/(1.+rm*rm*.9),lu,bor);
  float nu=fb(vec2(p.x*2.2-t*.05,p.y*4.6)+.5*fb(p*3.+t*.02)),n2=fb(vec2(p.x*4.4-t*.10+7.,p.y*8.));float co=smoothstep(.44,.66,nu*.74+n2*.34+(y-.5)*.16);vec3 nc=mix(vec3(.10,.05,.27),vec3(.86,.76,1.),smoothstep(.42,.80,n2)*.38+.62/(1.+rm*rm*.22));cie=mix(cie,nc,co*.9);gl_FragColor=vec4(cie*(1.+K.w*0.),1.);return;}   /* cielo */
 if(tipo>1.5){float y=u.y*R.w,lib=M.x>0.?u.x:1.-u.x;float pes=smoothstep(0.,1.,u.y)*lib;                                                                 /* tenda: onde che scendono, più ampie dove è libera */
@@ -27,7 +27,7 @@ const TX={},carica=async()=>{await Promise.all(Object.entries(IMG).map(async([k,
 const r1=x=>{const s=Math.sin(x*127.1)*43758.5453;return s-Math.floor(s)},n1=x=>{const i=Math.floor(x),f=x-i,k=f*f*(3-2*f);return r1(i)*(1-k)+r1(i+1)*k};
 const vento=t=>{const a=n1(t*.16+3),b=n1(t*.5+11);return Math.max(0,a-.34)*1.1*(.65+.7*b)},fiamma=(t,i)=>{const z=t*3.1+i*17.7;let v=1+(n1(z)-.5)*.42+(n1(z*3.3+5)-.5)*.26;if(n1(t*.37+i*3.1)>.86)v-=.35*n1(z*5);return Math.max(.35,v-.18*vento(t))};
 const Pv=S.polvere||0,pol=Array.from({length:Pv},(_,i)=>({x:r1(i+.1),y:r1(i+.7),z:.4+r1(i+.3)*1.2,f:r1(i+.9)*9}));let mx=0,my=0,tx=0,ty=0,W=0,H=0;
-const mis=()=>{const b=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,opz.nitido||1.6);W=Math.max(1,b.width);H=Math.max(1,b.height);c.width=Math.round(W*d);c.height=Math.round(H*d);g.viewport(0,0,c.width,c.height)};
+const mis=()=>{const b=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,opz.nitido||2.2);W=Math.max(1,b.width);H=Math.max(1,b.height);c.width=Math.round(W*d);c.height=Math.round(H*d);g.viewport(0,0,c.width,c.height)};
 const cam={k:1,x:S.w/2,y:S.h/2,acceso:1,alza:0};
 const disegna=t=>{const m=S.margine||26,k=Math.max(W/(S.w-2*m),H/(S.h-2*m*.6)),vw=W/k,vh=H/k,ox=(S.w-vw)/2,oy=S.alto?m*.4:(S.h-vh)/2;mx+=(tx-mx)*.05;my+=(ty-my)*.05;const px=mx+Math.sin(t*.11)*.45,py=my*.6+Math.sin(t*.083+1)*.3,v=vento(t);
 g.uniform1f(u.t,t);g.uniform1f(u.vento,v);
