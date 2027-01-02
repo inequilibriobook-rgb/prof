@@ -9,9 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - run: |
           python3 -m venv "$RUNNER_TEMP/prova"
           source "$RUNNER_TEMP/prova/bin/activate"
@@ -36,9 +39,8 @@ jobs:
                   errors=[]
                   p.on("pageerror",lambda e: errors.append(str(e)))
                   p.on("response",lambda r: errors.append(str(r.status)+" "+r.url[:100]) if r.status>=400 else None)
-                  shots=[]
-                  def foto():
-                      shots.append(Image.open(__import__('io').BytesIO(p.screenshot())).resize((135,220)))
+                  def verifica_schermo():
+                      assert p.evaluate("()=>document.documentElement.scrollWidth <= innerWidth+1")
                   def teatro():
                       p.wait_for_selector("#tea_")
                       frame=p.frame_locator("#tea_ iframe,iframe#tea_").first
@@ -49,7 +51,7 @@ jobs:
                       target.evaluate("v=>manda(v)",payload)
                   p.goto("http://127.0.0.1:8098/")
                   f=teatro()
-                  foto()
+                  verifica_schermo()
                   f.locator("#vai").click()
                   p.wait_for_timeout(4200)
                   f.locator("#salta").click()
@@ -59,14 +61,14 @@ jobs:
                       p.wait_for_timeout(1000)
                       p.locator("#p0_").wait_for()
                       assert p.locator(".bot button").count()<=2
-                      foto()
+                      verifica_schermo()
                       p.locator("#p0_").click()
                   p.wait_for_timeout(10500)
                   p.wait_for_function("()=>[...document.querySelectorAll('iframe')].some(f=>f.src.includes('gioco=bolle'))")
                   f=teatro()
                   if f.locator("#vai").is_visible(): f.locator("#vai").click()
                   f.locator(".nb").first.wait_for()
-                  foto()
+                  verifica_schermo()
                   manda({"tipo":"gioco","nome":"bolle"})
                   p.wait_for_selector("#tea_",state="detached")
                   p.evaluate("()=>{document.querySelector('#calc_')?.remove();sala()}")
@@ -75,31 +77,23 @@ jobs:
                   f=teatro()
                   if f.locator("#vai").is_visible(): f.locator("#vai").click()
                   p.wait_for_timeout(5000)
-                  foto()
+                  verifica_schermo()
                   manda({"tipo":"gioco","nome":"bilancia"})
                   p.wait_for_timeout(800)
                   for code in ["C6M","G3A","Z2P","H4V"]:
                       p.evaluate("q=>codice(q)",code)
                       p.wait_for_timeout(750)
-                      foto()
+                      verifica_schermo()
                   p.evaluate("()=>registro()")
                   p.wait_for_timeout(700)
-                  foto()
+                  verifica_schermo()
                   p.evaluate("()=>{D.gem1=1;tutorial(6)}")
                   p.wait_for_timeout(1500)
-                  foto()
+                  verifica_schermo()
                   p.wait_for_function("()=>!!document.querySelector('.tu_f.rinata_')",timeout=12000)
                   assert p.evaluate("()=>{let i=document.querySelector('.tu_o img');return !!i.naturalWidth&&!i._es&&i.style.visibility!='hidden'}")
                   assert not errors,errors[:6]
-                  sheet=Image.new("RGB",(540,660))
-                  for i,img in enumerate(shots): sheet.paste(img,((i%4)*135,(i//4)*220))
-                  sheet.save("/tmp/riepilogo"+str(w)+".jpg",quality=80)
                   print("app a posto",w)
                   ctx.close()
               browser.close()
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: anteprime
-          path: /tmp/riepilogo*.jpg
-          retention-days: 1
