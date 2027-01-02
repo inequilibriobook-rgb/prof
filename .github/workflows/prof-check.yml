@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          fetch-depth: 5
+          fetch-depth: 8
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -32,7 +32,7 @@ jobs:
               browser=pw.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
               tempi={v:[] for v in ['prima.html','index.html']}
               for i in range(5):
-                  for file in list(tempi)[::(-1 if i%2 else 1)]:
+                  for file in ["index.html"]:
                       ctx=browser.new_context(viewport={"width":390,"height":664},device_scale_factor=2,is_mobile=True,has_touch=True,service_workers='block')
                       page=ctx.new_page()
                       err=[]
@@ -43,15 +43,19 @@ jobs:
                       page.evaluate("()=>{document.querySelector('#tea_')?.remove();document.querySelector('#apre_')?.remove();document.body.style.overflow='';Object.assign(D,{visto:1,nome:'Sara',gen:'f',guida:'volpe',dice:0,libri:[1],gem1:1})}")
                       cdp=ctx.new_cdp_session(page)
                       cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})
+                      for k in [0,1,2,3,4]:
+                          page.evaluate("n=>tutorial(n)",k)
+                          page.wait_for_timeout(4500)
                       page.evaluate("()=>tutorial(6)")
                       page.wait_for_timeout(1500)
-                      m=page.evaluate("""()=>new Promise(resolve=>{let last=0,start=0,frames=[];function next(t){if(!start)start=t;if(last)frames.push(t-last);last=t;if(t-start<3000)return requestAnimationFrame(next);let f=frames.slice(2);let img=document.querySelector('.tu_o img');resolve([Math.round(1000*f.length/f.reduce((a,b)=>a+b,0)),Math.round(Math.max(...f)),img.naturalWidth,Math.round(img.width)])}requestAnimationFrame(next)})""")
+                      m=page.evaluate("""()=>new Promise(resolve=>{let last=0,start=0,frames=[];function next(t){if(!start)start=t;if(last)frames.push(t-last);last=t;if(t-start<3000)return requestAnimationFrame(next);let f=frames.slice(2);let img=document.querySelector('.tu_o img');resolve([Math.round(1000*f.length/f.reduce((a,b)=>a+b,0)),Math.round(Math.max(...f)),img.naturalWidth,Math.round(img.width),Math.round(f.slice(0,f.indexOf(Math.max(...f))+1).reduce((a,b)=>a+b,0))])}requestAnimationFrame(next)})""")
                       page.wait_for_function("()=>!!document.querySelector('.tu_f.rinata_')",timeout=12000)
                       assert not err and m[2]>0 and m[3]>0,err
-                      print('Giro',i+1,file,'fps, ms, sorgente, larghezza',m)
+                      print('Giro',i+1,file,'fps, ms, sorgente, larghezza, istante del massimo',m)
                       tempi[file].append(m)
                       ctx.close()
               for file,serie in tempi.items():
-                  print('Totale',file,'mediana ms',statistics.median(s[1] for s in serie),'entro soglia',sum(f>=40 and ms<=120 for f,ms,a,b in serie))
+                  if not serie: continue
+                  print('Totale',file,'mediana ms',statistics.median(s[1] for s in serie),'entro soglia',sum(f>=40 and ms<=120 for f,ms,a,b,t in serie))
               browser.close()
           PY
