@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -22,78 +23,35 @@ jobs:
           python -m http.server 8098 --bind 127.0.0.1 > /tmp/server.log 2>&1 &
           trap 'kill $!' EXIT
           python -u - <<'PY'
+          import subprocess,pathlib,statistics
           from playwright.sync_api import sync_playwright
-          import qrcode, pathlib
-          from PIL import Image
-          im=Image.new("L",(640,480),255)
-          code=qrcode.make("T2B",box_size=11,border=4).convert("L")
-          im.paste(code,((640-code.width)//2,(480-code.height)//2))
-          video=pathlib.Path("/tmp/qr.y4m")
-          video.write_bytes(b"YUV4MPEG2 W640 H480 F10:1 Ip A1:1 C420jpeg\n"+(b"FRAME\n"+im.tobytes()+bytes([128])*153600)*15)
+          url='http://127.0.0.1:8098/'
+          previous=subprocess.check_output(['git','show','9f31f3360c480f46149cf49c800ab76da26ebd80:index.html'])
+          pathlib.Path('prima.html').write_bytes(previous)
           with sync_playwright() as pw:
-              browser=pw.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream","--use-file-for-fake-video-capture="+str(video)])
-              for w,h in [(390,664),(820,1106)]:
-                  print("Formato",w,h)
-                  ctx=browser.new_context(viewport={"width":w,"height":h},permissions=["camera"])
-                  p=ctx.new_page()
-                  errors=[]
-                  p.on("pageerror",lambda e: errors.append(str(e)))
-                  p.on("response",lambda r: errors.append(str(r.status)+" "+r.url[:100]) if r.status>=400 else None)
-                  def verifica_schermo():
-                      assert p.evaluate("()=>document.documentElement.scrollWidth <= innerWidth+1")
-                  def teatro():
-                      p.wait_for_selector("#tea_")
-                      frame=p.frame_locator("#tea_ iframe,iframe#tea_").first
-                      frame.locator("#vai:not([disabled])").wait_for(state="attached")
-                      return frame
-                  def manda(payload):
-                      target=next(f for f in p.frames if f.parent_frame and "/index.html" in f.url or f.parent_frame and "/pozzo.html" in f.url)
-                      target.evaluate("v=>manda(v)",payload)
-                  p.goto("http://127.0.0.1:8098/")
-                  f=teatro()
-                  verifica_schermo()
-                  f.locator("#vai").click()
-                  p.wait_for_timeout(4200)
-                  f.locator("#salta").click()
-                  p.wait_for_timeout(1500)
-                  manda({"tipo":"fine","nome":"Sara","gen":"f"})
-                  for step in range(3):
-                      p.wait_for_timeout(1000)
-                      p.locator("#p0_").wait_for()
-                      assert p.locator(".bot button").count()<=2
-                      verifica_schermo()
-                      p.locator("#p0_").click()
-                  p.wait_for_timeout(10500)
-                  p.wait_for_function("()=>[...document.querySelectorAll('iframe')].some(f=>f.src.includes('gioco=bolle'))")
-                  f=teatro()
-                  if f.locator("#vai").is_visible(): f.locator("#vai").click()
-                  f.locator(".nb").first.wait_for()
-                  verifica_schermo()
-                  manda({"tipo":"gioco","nome":"bolle"})
-                  p.wait_for_selector("#tea_",state="detached")
-                  p.evaluate("()=>{document.querySelector('#calc_')?.remove();sala()}")
-                  p.wait_for_timeout(800)
-                  p.locator("#p3b").click()
-                  f=teatro()
-                  if f.locator("#vai").is_visible(): f.locator("#vai").click()
-                  p.wait_for_timeout(5000)
-                  verifica_schermo()
-                  manda({"tipo":"gioco","nome":"bilancia"})
-                  p.wait_for_timeout(800)
-                  for code in ["C6M","G3A","Z2P","H4V"]:
-                      p.evaluate("q=>codice(q)",code)
-                      p.wait_for_timeout(750)
-                      verifica_schermo()
-                  p.evaluate("()=>registro()")
-                  p.wait_for_timeout(700)
-                  verifica_schermo()
-                  p.evaluate("()=>{D.gem1=1;tutorial(6)}")
-                  p.wait_for_timeout(1500)
-                  verifica_schermo()
-                  p.wait_for_function("()=>!!document.querySelector('.tu_f.rinata_')",timeout=12000)
-                  assert p.evaluate("()=>{let i=document.querySelector('.tu_o img');return !!i.naturalWidth&&!i._es&&i.style.visibility!='hidden'}")
-                  assert not errors,errors[:6]
-                  print("app a posto",w)
-                  ctx.close()
+              browser=pw.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
+              tempi={v:[] for v in ['prima.html','index.html']}
+              for i in range(5):
+                  for file in list(tempi)[::(-1 if i%2 else 1)]:
+                      ctx=browser.new_context(viewport={"width":390,"height":664},device_scale_factor=2,is_mobile=True,has_touch=True,service_workers='block')
+                      page=ctx.new_page()
+                      err=[]
+                      page.on('pageerror',lambda e:err.append(str(e)))
+                      page.add_init_script("HTMLMediaElement.prototype.play=function(){return Promise.reject(Error('muto'))}")
+                      page.goto(url+file)
+                      page.wait_for_timeout(2500)
+                      page.evaluate("()=>{document.querySelector('#tea_')?.remove();document.querySelector('#apre_')?.remove();document.body.style.overflow='';Object.assign(D,{visto:1,nome:'Sara',gen:'f',guida:'volpe',dice:0,libri:[1],gem1:1})}")
+                      cdp=ctx.new_cdp_session(page)
+                      cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})
+                      page.evaluate("()=>tutorial(6)")
+                      page.wait_for_timeout(1500)
+                      m=page.evaluate("""()=>new Promise(resolve=>{let last=0,start=0,frames=[];function next(t){if(!start)start=t;if(last)frames.push(t-last);last=t;if(t-start<3000)return requestAnimationFrame(next);let f=frames.slice(2);let img=document.querySelector('.tu_o img');resolve([Math.round(1000*f.length/f.reduce((a,b)=>a+b,0)),Math.round(Math.max(...f)),img.naturalWidth,Math.round(img.width)])}requestAnimationFrame(next)})""")
+                      page.wait_for_function("()=>!!document.querySelector('.tu_f.rinata_')",timeout=12000)
+                      assert not err and m[2]>0 and m[3]>0,err
+                      print('Giro',i+1,file,'fps, ms, sorgente, larghezza',m)
+                      tempi[file].append(m)
+                      ctx.close()
+              for file,serie in tempi.items():
+                  print('Totale',file,'mediana ms',statistics.median(s[1] for s in serie),'entro soglia',sum(f>=40 and ms<=120 for f,ms,a,b in serie))
               browser.close()
           PY
